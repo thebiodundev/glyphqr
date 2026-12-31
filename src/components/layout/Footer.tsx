@@ -9,6 +9,7 @@ const productLinks = [
   { label: 'Features', to: '/#features' },
   { label: 'How it works', to: '/#how-it-works' },
   { label: 'Open source', to: '/#open-source' },
+  { label: 'My QR Library', to: '/library' },
   { label: 'Generate QR', to: '/generate' },
 ];
 

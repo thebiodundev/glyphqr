@@ -73,6 +73,31 @@ export {
   evaluateWifi,
   sanitizePhoneNumber,
 } from './payloads';
+export {
+  buildSuggestedQrName,
+  deleteSavedQrCode,
+  duplicateSavedQrCode,
+  filterAndSortSavedQrs,
+  formatShortDate,
+  formatStorageError,
+  getSavedQrCode,
+  isIndexedDbAvailable,
+  listSavedQrCodes,
+  MAX_SAVED_QR_NAME_LENGTH,
+  renameSavedQrCode,
+  sanitizeSavedQrRecord,
+  SAVED_QR_DB_NAME,
+  SAVED_QR_DB_VERSION,
+  SAVED_QR_STORE_NAME,
+  saveNewQrCode,
+  updateSavedQrCode,
+} from './storage';
+export type {
+  LibrarySortOption,
+  ListSavedQrResult,
+  SavedQrRecord,
+  SaveQrInput,
+} from './storage';
 export { useQrGenerator } from './useQrGenerator';
 export type { QrGenerationStatus, UseQrGeneratorResult } from './useQrGenerator';
 export { useStyledQrGenerator } from './useStyledQrGenerator';

@@ -7,3 +7,5 @@ export { QrPreviewPanel } from './QrPreviewPanel';
 export type { QrPreviewPanelProps } from './QrPreviewPanel';
 export { QR_TYPE_ICONS, QrTypeSelector } from './QrTypeSelector';
 export type { QrTypeSelectorProps } from './QrTypeSelector';
+export { SaveQrPanel } from './SaveQrPanel';
+export type { SaveQrPanelProps } from './SaveQrPanel';

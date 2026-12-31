@@ -16,6 +16,7 @@ const navItems: NavItem[] = [
   { label: 'Features', to: '/#features' },
   { label: 'How it works', to: '/#how-it-works' },
   { label: 'Open source', to: '/#open-source' },
+  { label: 'Library', to: '/library' },
 ];
 
 export interface NavbarProps {

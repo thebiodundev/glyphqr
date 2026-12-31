@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useSearchParams } from 'react-router';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import {
   Button,
   Card,
@@ -18,7 +19,11 @@ import {
   DEFAULT_LOGO,
   DEFAULT_PATTERN,
   evaluateQrForm,
+  getSavedQrCode,
+  listSavedQrCodes,
   QR_TYPE_MAP,
+  saveNewQrCode,
+  updateSavedQrCode,
   useStyledQrGenerator,
   type EmailFormData,
   type LocationFormData,
@@ -31,6 +36,7 @@ import {
   type QrLogoSettings,
   type QrPatternSettings,
   type QrType,
+  type SavedQrRecord,
   type SmsFormData,
   type TextFormData,
   type UrlFormData,
@@ -48,6 +54,7 @@ import {
 import { ExportPanel } from './ExportPanel';
 import { QrPreviewPanel } from './QrPreviewPanel';
 import { QR_TYPE_ICONS, QrTypeSelector } from './QrTypeSelector';
+import { SaveQrPanel } from './SaveQrPanel';
 import { CustomizationStudio } from './studio';
 
 type TouchedMap = {
@@ -67,6 +74,9 @@ function createInitialTouchedMap(): TouchedMap {
 }
 
 export function GeneratorWorkspace() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
+
   const [activeType, setActiveType] = useState<QrType>('url');
   const [formState, setFormState] = useState<QrFormStateMap>(
     createInitialFormState
@@ -77,6 +87,11 @@ export function GeneratorWorkspace() {
   const [customization, setCustomization] = useState<QrCustomizationState>(
     createDefaultCustomization
   );
+  const [editingRecord, setEditingRecord] = useState<SavedQrRecord | null>(
+    null
+  );
+  const [editLoadNotice, setEditLoadNotice] = useState<string | null>(null);
+  const [libraryCount, setLibraryCount] = useState<number | null>(null);
 
   // Track active logo blob object URL for deterministic memory cleanup
   const logoObjectUrlRef = useRef<string | null>(null);
@@ -96,6 +111,72 @@ export function GeneratorWorkspace() {
       logoObjectUrlRef.current = null;
     }
   };
+
+  // Load saved library count on mount
+  useEffect(() => {
+    let active = true;
+    listSavedQrCodes()
+      .then(({ items }) => {
+        if (active) setLibraryCount(items.length);
+      })
+      .catch(() => {
+        if (active) setLibraryCount(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Restore saved QR when navigating via /generate?edit=<id>
+  useEffect(() => {
+    if (!editId) {
+      setEditLoadNotice(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    getSavedQrCode(editId)
+      .then((record) => {
+        if (cancelled) return;
+        if (!record) {
+          setEditingRecord(null);
+          setEditLoadNotice(
+            'The requested saved QR code could not be found in local storage.'
+          );
+          return;
+        }
+
+        revokeActiveLogoUrl();
+        setEditLoadNotice(null);
+        setEditingRecord(record);
+        setActiveType(record.type);
+        setFormState((prev) => ({
+          ...prev,
+          [record.type]: { ...record.formData },
+        }));
+        setTouchedState(createInitialTouchedMap());
+        setCustomization({
+          colors: { ...record.customization.colors },
+          pattern: { ...record.customization.pattern },
+          corners: { ...record.customization.corners },
+          logo: { ...record.customization.logo },
+          frame: { ...record.customization.frame },
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setEditLoadNotice(
+          err instanceof Error
+            ? err.message
+            : 'Unable to load saved QR code from local storage.'
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [editId]);
 
   const activeDefinition = QR_TYPE_MAP[activeType];
   const ActiveIcon = QR_TYPE_ICONS[activeType];
@@ -227,6 +308,59 @@ export function GeneratorWorkspace() {
     setCustomization(createDefaultCustomization());
   };
 
+  const handleSaveNewQr = async (name: string): Promise<SavedQrRecord> => {
+    if (!evaluation.isValid || !evaluation.payload) {
+      throw new Error('Enter valid QR content before saving.');
+    }
+
+    const saved = await saveNewQrCode({
+      name,
+      type: activeType,
+      formData: formState[activeType],
+      payload: evaluation.payload,
+      summary: evaluation.summary ?? evaluation.payload,
+      customization,
+      thumbnailDataUrl: dataUrl,
+    });
+
+    setEditingRecord(saved);
+    setLibraryCount((prev) => (prev === null ? 1 : prev + 1));
+    setSearchParams({ edit: saved.id }, { replace: true });
+    return saved;
+  };
+
+  const handleUpdateSavedQr = async (
+    id: string,
+    name: string
+  ): Promise<SavedQrRecord> => {
+    if (!evaluation.isValid || !evaluation.payload) {
+      throw new Error('Enter valid QR content before updating.');
+    }
+
+    const updated = await updateSavedQrCode(id, {
+      name,
+      type: activeType,
+      formData: formState[activeType],
+      payload: evaluation.payload,
+      summary: evaluation.summary ?? evaluation.payload,
+      customization,
+      thumbnailDataUrl: dataUrl,
+    });
+
+    setEditingRecord(updated);
+    return updated;
+  };
+
+  const handleDetachEditing = () => {
+    setEditingRecord(null);
+    setEditLoadNotice(null);
+    if (searchParams.has('edit')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('edit');
+      setSearchParams(next, { replace: true });
+    }
+  };
+
   const renderActiveForm = () => {
     switch (activeType) {
       case 'url':
@@ -306,7 +440,18 @@ export function GeneratorWorkspace() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <div className="space-y-5">
+      {editLoadNotice && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[var(--radius-md)] border border-warning-200 bg-warning-50 px-4 py-3 text-xs text-warning-700"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-warning-600" aria-hidden="true" />
+          <p className="leading-relaxed">{editLoadNotice}</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
       {/* Left Panel: Content Type, Dynamic Input Form & Customization Studio */}
       <div className="lg:col-span-7 space-y-5">
         <Card variant="default" padding="md">
@@ -383,7 +528,7 @@ export function GeneratorWorkspace() {
         />
       </div>
 
-      {/* Right Panel: Live Styled QR Preview & Export Studio */}
+      {/* Right Panel: Live Styled QR Preview, Save & Export Studio */}
       <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
         <QrPreviewPanel
           typeDefinition={activeDefinition}
@@ -400,6 +545,18 @@ export function GeneratorWorkspace() {
           onRegenerate={regenerate}
         />
 
+        <SaveQrPanel
+          typeDefinition={activeDefinition}
+          payload={evaluation.isValid ? evaluation.payload : null}
+          summary={evaluation.isValid ? evaluation.summary : null}
+          generationStatus={status}
+          editingRecord={editingRecord}
+          libraryCount={libraryCount}
+          onSaveNew={handleSaveNewQr}
+          onUpdateExisting={handleUpdateSavedQr}
+          onDetachEditing={handleDetachEditing}
+        />
+
         <ExportPanel
           typeDefinition={activeDefinition}
           payload={evaluation.isValid ? evaluation.payload : null}
@@ -408,6 +565,7 @@ export function GeneratorWorkspace() {
           generationStatus={status}
           customization={customization}
         />
+      </div>
       </div>
     </div>
   );
