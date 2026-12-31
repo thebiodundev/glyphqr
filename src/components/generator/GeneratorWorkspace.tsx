@@ -45,6 +45,7 @@ import {
   UrlForm,
   WifiForm,
 } from './forms';
+import { ExportPanel } from './ExportPanel';
 import { QrPreviewPanel } from './QrPreviewPanel';
 import { QR_TYPE_ICONS, QrTypeSelector } from './QrTypeSelector';
 import { CustomizationStudio } from './studio';
@@ -382,8 +383,8 @@ export function GeneratorWorkspace() {
         />
       </div>
 
-      {/* Right Panel: Live Styled QR Preview & Actions */}
-      <div className="lg:col-span-5">
+      {/* Right Panel: Live Styled QR Preview & Export Studio */}
+      <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
         <QrPreviewPanel
           typeDefinition={activeDefinition}
           payload={evaluation.isValid ? evaluation.payload : null}
@@ -397,6 +398,15 @@ export function GeneratorWorkspace() {
           qrBackgroundColor={customization.colors.background}
           scannability={scannability}
           onRegenerate={regenerate}
+        />
+
+        <ExportPanel
+          typeDefinition={activeDefinition}
+          payload={evaluation.isValid ? evaluation.payload : null}
+          summary={evaluation.isValid ? evaluation.summary : null}
+          previewDataUrl={dataUrl}
+          generationStatus={status}
+          customization={customization}
         />
       </div>
     </div>

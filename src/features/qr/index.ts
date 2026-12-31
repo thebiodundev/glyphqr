@@ -43,6 +43,25 @@ export type {
   StyleOption,
 } from './customization';
 export {
+  buildDefaultFilename,
+  EXPORT_FORMAT_OPTIONS,
+  EXPORT_QUALITY_OPTIONS,
+  generateQrExportBlob,
+  getExportDimensions,
+  getExportFormatOption,
+  getExportQualityOption,
+  sanitizeExportFilename,
+  triggerBlobDownload,
+} from './export';
+export type {
+  ExportDimensions,
+  ExportExecutionResult,
+  ExportFormatOption,
+  ExportQualityOption,
+  QrExportFormat,
+  QrExportQualityPresetId,
+} from './export';
+export {
   escapeWifiValue,
   evaluateEmail,
   evaluateLocation,

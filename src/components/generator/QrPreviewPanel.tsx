@@ -154,7 +154,7 @@ export function QrPreviewPanel({
     <Card
       variant="elevated"
       padding="none"
-      className="overflow-hidden border-border-default/80 lg:sticky lg:top-24"
+      className="overflow-hidden border-border-default/80"
     >
       {/* Top preview header */}
       <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-subtle bg-surface-canvas/75">
@@ -319,16 +319,16 @@ export function QrPreviewPanel({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <Button
-            variant="primary"
-            size="md"
+            variant="secondary"
+            size="sm"
             fullWidth
             disabled={!canAct}
             onClick={handleCopy}
             leftIcon={
               copied ? (
-                <Check className="h-4 w-4" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
-                <Copy className="h-4 w-4" aria-hidden="true" />
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               )
             }
           >
@@ -341,11 +341,11 @@ export function QrPreviewPanel({
 
           <Button
             variant="secondary"
-            size="md"
+            size="sm"
             fullWidth
             disabled={!canAct}
             onClick={onRegenerate}
-            leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
           >
             Regenerate
           </Button>

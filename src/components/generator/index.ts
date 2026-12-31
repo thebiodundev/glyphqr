@@ -1,3 +1,5 @@
+export { ExportPanel } from './ExportPanel';
+export type { ExportPanelProps } from './ExportPanel';
 export { GeneratorWorkspace } from './GeneratorWorkspace';
 export { QrFrameWrapper } from './QrFrameWrapper';
 export type { QrFrameWrapperProps } from './QrFrameWrapper';
