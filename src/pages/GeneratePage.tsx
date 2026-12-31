@@ -24,16 +24,17 @@ export function GeneratePage() {
             icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}
             className="mb-3.5"
           >
-            QR Studio · Local Browser Engine
+            GlyphQR Customization Studio · 100% Local
           </Badge>
 
           <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.035em] text-ink-primary">
-            QR Code Generator
+            QR Customization Studio
           </h1>
 
           <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-ink-secondary">
-            Choose a QR format, enter your content, and preview a scannable
-            high-error-correction QR code generated instantly in your browser.
+            Choose a QR format, enter your content, and customize colors, dot
+            patterns, finder eyes, center logos, and frames with live
+            high-error-correction rendering.
           </p>
         </div>
 

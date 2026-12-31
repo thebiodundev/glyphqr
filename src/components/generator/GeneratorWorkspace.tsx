@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import {
   Button,
@@ -9,14 +9,27 @@ import {
   CardTitle,
 } from '@/components/ui';
 import {
+  assessScannability,
+  createDefaultCustomization,
   createInitialFormState,
+  DEFAULT_COLORS,
+  DEFAULT_CORNERS,
+  DEFAULT_FRAME,
+  DEFAULT_LOGO,
+  DEFAULT_PATTERN,
   evaluateQrForm,
   QR_TYPE_MAP,
-  useQrGenerator,
+  useStyledQrGenerator,
   type EmailFormData,
   type LocationFormData,
   type PhoneFormData,
+  type QrColorSettings,
+  type QrCornerSettings,
+  type QrCustomizationState,
   type QrFormStateMap,
+  type QrFrameSettings,
+  type QrLogoSettings,
+  type QrPatternSettings,
   type QrType,
   type SmsFormData,
   type TextFormData,
@@ -34,6 +47,7 @@ import {
 } from './forms';
 import { QrPreviewPanel } from './QrPreviewPanel';
 import { QR_TYPE_ICONS, QrTypeSelector } from './QrTypeSelector';
+import { CustomizationStudio } from './studio';
 
 type TouchedMap = {
   [K in QrType]: Partial<Record<keyof QrFormStateMap[K], boolean>>;
@@ -59,6 +73,28 @@ export function GeneratorWorkspace() {
   const [touchedState, setTouchedState] = useState<TouchedMap>(
     createInitialTouchedMap
   );
+  const [customization, setCustomization] = useState<QrCustomizationState>(
+    createDefaultCustomization
+  );
+
+  // Track active logo blob object URL for deterministic memory cleanup
+  const logoObjectUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (logoObjectUrlRef.current) {
+        URL.revokeObjectURL(logoObjectUrlRef.current);
+        logoObjectUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const revokeActiveLogoUrl = () => {
+    if (logoObjectUrlRef.current) {
+      URL.revokeObjectURL(logoObjectUrlRef.current);
+      logoObjectUrlRef.current = null;
+    }
+  };
 
   const activeDefinition = QR_TYPE_MAP[activeType];
   const ActiveIcon = QR_TYPE_ICONS[activeType];
@@ -68,8 +104,14 @@ export function GeneratorWorkspace() {
     [activeType, formState]
   );
 
-  const { dataUrl, status, error, regenerate } = useQrGenerator(
-    evaluation.isValid ? evaluation.payload : null
+  const scannability = useMemo(
+    () => assessScannability(customization),
+    [customization]
+  );
+
+  const { dataUrl, status, error, regenerate } = useStyledQrGenerator(
+    evaluation.isValid ? evaluation.payload : null,
+    customization
   );
 
   const updateForm = <K extends QrType>(type: K, next: QrFormStateMap[K]) => {
@@ -102,6 +144,86 @@ export function GeneratorWorkspace() {
       ...prev,
       [activeType]: {},
     }));
+  };
+
+  // Customization handlers (never touch formState)
+  const handleChangeColors = (colors: QrColorSettings) => {
+    setCustomization((prev) => ({ ...prev, colors }));
+  };
+
+  const handleResetColors = () => {
+    setCustomization((prev) => ({ ...prev, colors: { ...DEFAULT_COLORS } }));
+  };
+
+  const handleChangePattern = (pattern: QrPatternSettings) => {
+    setCustomization((prev) => ({ ...prev, pattern }));
+  };
+
+  const handleResetPattern = () => {
+    setCustomization((prev) => ({ ...prev, pattern: { ...DEFAULT_PATTERN } }));
+  };
+
+  const handleChangeCorners = (corners: QrCornerSettings) => {
+    setCustomization((prev) => ({ ...prev, corners }));
+  };
+
+  const handleResetCorners = () => {
+    setCustomization((prev) => ({
+      ...prev,
+      corners: { ...DEFAULT_CORNERS },
+      colors: {
+        ...prev.colors,
+        cornerSquare: prev.colors.foreground,
+        cornerDot: prev.colors.foreground,
+      },
+    }));
+  };
+
+  const handleUploadLogo = (file: File) => {
+    revokeActiveLogoUrl();
+    const nextUrl = URL.createObjectURL(file);
+    logoObjectUrlRef.current = nextUrl;
+
+    setCustomization((prev) => ({
+      ...prev,
+      logo: {
+        ...prev.logo,
+        url: nextUrl,
+        fileName: file.name,
+        fileSize: file.size,
+      },
+    }));
+  };
+
+  const handleUpdateLogo = (patch: Partial<QrLogoSettings>) => {
+    setCustomization((prev) => ({
+      ...prev,
+      logo: {
+        ...prev.logo,
+        ...patch,
+      },
+    }));
+  };
+
+  const handleRemoveLogo = () => {
+    revokeActiveLogoUrl();
+    setCustomization((prev) => ({
+      ...prev,
+      logo: { ...DEFAULT_LOGO },
+    }));
+  };
+
+  const handleChangeFrame = (frame: QrFrameSettings) => {
+    setCustomization((prev) => ({ ...prev, frame }));
+  };
+
+  const handleResetFrame = () => {
+    setCustomization((prev) => ({ ...prev, frame: { ...DEFAULT_FRAME } }));
+  };
+
+  const handleResetAllCustomization = () => {
+    revokeActiveLogoUrl();
+    setCustomization(createDefaultCustomization());
   };
 
   const renderActiveForm = () => {
@@ -184,7 +306,7 @@ export function GeneratorWorkspace() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      {/* Left Panel: QR Type Selector & Dynamic Input Form */}
+      {/* Left Panel: Content Type, Dynamic Input Form & Customization Studio */}
       <div className="lg:col-span-7 space-y-5">
         <Card variant="default" padding="md">
           <CardHeader>
@@ -242,9 +364,25 @@ export function GeneratorWorkspace() {
             {renderActiveForm()}
           </form>
         </Card>
+
+        <CustomizationStudio
+          customization={customization}
+          onChangeColors={handleChangeColors}
+          onResetColors={handleResetColors}
+          onChangePattern={handleChangePattern}
+          onResetPattern={handleResetPattern}
+          onChangeCorners={handleChangeCorners}
+          onResetCorners={handleResetCorners}
+          onUploadLogo={handleUploadLogo}
+          onUpdateLogo={handleUpdateLogo}
+          onRemoveLogo={handleRemoveLogo}
+          onChangeFrame={handleChangeFrame}
+          onResetFrame={handleResetFrame}
+          onResetAll={handleResetAllCustomization}
+        />
       </div>
 
-      {/* Right Panel: Live QR Preview & Actions */}
+      {/* Right Panel: Live Styled QR Preview & Actions */}
       <div className="lg:col-span-5">
         <QrPreviewPanel
           typeDefinition={activeDefinition}
@@ -255,6 +393,9 @@ export function GeneratorWorkspace() {
           dataUrl={dataUrl}
           status={status}
           generationError={error}
+          frame={customization.frame}
+          qrBackgroundColor={customization.colors.background}
+          scannability={scannability}
           onRegenerate={regenerate}
         />
       </div>

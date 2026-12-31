@@ -1,5 +1,48 @@
 export { createInitialFormState, QR_TYPE_MAP, QR_TYPES } from './config';
 export {
+  ALLOWED_LOGO_MIME_TYPES,
+  assessScannability,
+  COLOR_PRESETS,
+  colorsEqual,
+  composeLogoWithWhitePlate,
+  CORNER_DOT_OPTIONS,
+  CORNER_SQUARE_OPTIONS,
+  createDefaultCustomization,
+  DEFAULT_COLORS,
+  DEFAULT_CORNERS,
+  DEFAULT_FRAME,
+  DEFAULT_LOGO,
+  DEFAULT_PATTERN,
+  DOT_STYLE_OPTIONS,
+  formatFileSize,
+  FRAME_PRESETS,
+  getContrastRatio,
+  getRelativeLuminance,
+  isValidHexColor,
+  LOGO_SIZE_MAX,
+  LOGO_SIZE_MIN,
+  MAX_FRAME_LABEL_LENGTH,
+  MAX_LOGO_SIZE_BYTES,
+  normalizeHexColor,
+  validateLogoFile,
+} from './customization';
+export type {
+  ColorPreset,
+  FramePresetOption,
+  QrColorSettings,
+  QrCornerDotStyle,
+  QrCornerSettings,
+  QrCornerSquareStyle,
+  QrCustomizationState,
+  QrDotStyle,
+  QrFramePresetId,
+  QrFrameSettings,
+  QrLogoSettings,
+  QrPatternSettings,
+  ScannabilityAssessment,
+  StyleOption,
+} from './customization';
+export {
   escapeWifiValue,
   evaluateEmail,
   evaluateLocation,
@@ -13,6 +56,8 @@ export {
 } from './payloads';
 export { useQrGenerator } from './useQrGenerator';
 export type { QrGenerationStatus, UseQrGeneratorResult } from './useQrGenerator';
+export { useStyledQrGenerator } from './useStyledQrGenerator';
+export type { UseStyledQrGeneratorResult } from './useStyledQrGenerator';
 export type {
   EmailFormData,
   FieldErrors,

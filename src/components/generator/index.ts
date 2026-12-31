@@ -1,4 +1,6 @@
 export { GeneratorWorkspace } from './GeneratorWorkspace';
+export { QrFrameWrapper } from './QrFrameWrapper';
+export type { QrFrameWrapperProps } from './QrFrameWrapper';
 export { QrPreviewPanel } from './QrPreviewPanel';
 export type { QrPreviewPanelProps } from './QrPreviewPanel';
 export { QR_TYPE_ICONS, QrTypeSelector } from './QrTypeSelector';

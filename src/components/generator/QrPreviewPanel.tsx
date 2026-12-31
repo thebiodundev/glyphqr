@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Check,
   Copy,
   Loader2,
@@ -9,7 +10,13 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui';
-import type { QrGenerationStatus, QrTypeDefinition } from '@/features/qr';
+import type {
+  QrFrameSettings,
+  QrGenerationStatus,
+  QrTypeDefinition,
+  ScannabilityAssessment,
+} from '@/features/qr';
+import { QrFrameWrapper } from './QrFrameWrapper';
 import { QR_TYPE_ICONS } from './QrTypeSelector';
 
 export interface QrPreviewPanelProps {
@@ -21,6 +28,9 @@ export interface QrPreviewPanelProps {
   dataUrl: string | null;
   status: QrGenerationStatus;
   generationError: string | null;
+  frame: QrFrameSettings;
+  qrBackgroundColor: string;
+  scannability: ScannabilityAssessment;
   onRegenerate: () => void;
 }
 
@@ -59,6 +69,9 @@ export function QrPreviewPanel({
   dataUrl,
   status,
   generationError,
+  frame,
+  qrBackgroundColor,
+  scannability,
   onRegenerate,
 }: QrPreviewPanelProps) {
   const [copied, setCopied] = useState(false);
@@ -103,11 +116,18 @@ export function QrPreviewPanel({
     if (status === 'generating') {
       return (
         <Badge variant="brand" size="sm" dot>
-          Generating…
+          Updating…
         </Badge>
       );
     }
     if (status === 'ready' && dataUrl) {
+      if (scannability.level === 'caution') {
+        return (
+          <Badge variant="warning" size="sm" dot>
+            Check contrast
+          </Badge>
+        );
+      }
       return (
         <Badge variant="success" size="sm" dot>
           Ready · ECC-H
@@ -156,7 +176,7 @@ export function QrPreviewPanel({
       </div>
 
       {/* Centerpiece QR artboard */}
-      <div className="relative px-6 py-8 sm:px-8 sm:py-10 bg-surface-canvas bg-glyph-grid flex flex-col items-center justify-center min-h-[320px] sm:min-h-[350px]">
+      <div className="relative px-6 py-8 sm:px-8 sm:py-10 bg-surface-canvas bg-glyph-grid flex flex-col items-center justify-center min-h-[340px] sm:min-h-[380px]">
         {status === 'error' ? (
           <div
             role="alert"
@@ -170,41 +190,45 @@ export function QrPreviewPanel({
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
               {generationError ??
-                'Please check your content length or formatting and try again.'}
+                'Please check your content length or styling and try again.'}
             </p>
             <div className="mt-4">
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={onRegenerate}
-                leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+                leftIcon={
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                }
               >
                 Try again
               </Button>
             </div>
           </div>
         ) : dataUrl && (status === 'ready' || status === 'generating') ? (
-          <div className="relative w-full max-w-[276px] rounded-[var(--radius-xl)] bg-white p-3.5 sm:p-4 border border-border-subtle shadow-md">
-            <img
-              src={dataUrl}
-              alt={`Generated ${typeDefinition.label} QR code`}
-              width={512}
-              height={512}
-              className={
-                status === 'generating'
-                  ? 'w-full h-auto block rounded-[var(--radius-sm)] opacity-60 transition-opacity duration-150'
-                  : 'w-full h-auto block rounded-[var(--radius-sm)] opacity-100 transition-opacity duration-150'
-              }
-            />
-            {status === 'generating' && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-[var(--radius-xl)] bg-white/40 backdrop-blur-[1px]">
-                <Loader2
-                  className="h-6 w-6 animate-spin text-brand-600"
-                  aria-hidden="true"
-                />
-              </div>
-            )}
-          </div>
+          <QrFrameWrapper frame={frame} qrBackgroundColor={qrBackgroundColor}>
+            <div className="relative">
+              <img
+                src={dataUrl}
+                alt={`Generated ${typeDefinition.label} QR code`}
+                width={640}
+                height={640}
+                className={
+                  status === 'generating'
+                    ? 'w-full h-auto block rounded-[var(--radius-sm)] opacity-65 transition-opacity duration-150'
+                    : 'w-full h-auto block rounded-[var(--radius-sm)] opacity-100 transition-opacity duration-150'
+                }
+              />
+              {status === 'generating' && (
+                <div className="absolute inset-0 flex items-center justify-center rounded-[var(--radius-sm)] bg-white/35 backdrop-blur-[1px]">
+                  <Loader2
+                    className="h-6 w-6 animate-spin text-brand-600"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
+            </div>
+          </QrFrameWrapper>
         ) : status === 'generating' ? (
           <div className="flex flex-col items-center justify-center text-center py-10">
             <Loader2
@@ -212,7 +236,7 @@ export function QrPreviewPanel({
               aria-hidden="true"
             />
             <p className="text-sm font-medium text-ink-primary">
-              Generating QR code…
+              Rendering styled QR…
             </p>
           </div>
         ) : (
@@ -233,6 +257,28 @@ export function QrPreviewPanel({
           </div>
         )}
       </div>
+
+      {/* Scannability & contrast warnings */}
+      {scannability.warnings.length > 0 && (
+        <div
+          role="status"
+          data-testid="scannability-warning"
+          className="px-5 py-3 border-t border-warning-200 bg-warning-50/90 space-y-1.5"
+        >
+          {scannability.warnings.map((warning) => (
+            <div
+              key={warning}
+              className="flex items-start gap-2 text-xs text-warning-700 leading-relaxed"
+            >
+              <AlertTriangle
+                className="h-3.5 w-3.5 shrink-0 mt-0.5 text-warning-600"
+                aria-hidden="true"
+              />
+              <span>{warning}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Content summary, payload & actions */}
       <div className="p-5 border-t border-border-subtle bg-surface-elevated space-y-4">
@@ -307,10 +353,15 @@ export function QrPreviewPanel({
 
         <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-2 text-[11px] text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-brand-600 shrink-0" aria-hidden="true" />
-            <span>100% browser-local generation</span>
+            <ShieldCheck
+              className="h-3.5 w-3.5 text-brand-600 shrink-0"
+              aria-hidden="true"
+            />
+            <span>100% browser-local studio</span>
           </span>
-          <span className="font-mono">ECC Level H</span>
+          <span className="font-mono">
+            {scannability.contrastRatio.toFixed(1)}:1 · ECC-H
+          </span>
         </div>
       </div>
     </Card>
