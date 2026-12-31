@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/*
+ * GlyphQR Design System — Tailwind CSS v4 Theme Configuration
+ * Aesthetic direction: Linear, Stripe, and Raycast inspired precision SaaS
+ */
+@theme {
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Brand Accent — Indigo / Electric Violet */
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e3ff;
+  --color-brand-200: #c6ccff;
+  --color-brand-300: #a2acff;
+  --color-brand-400: #7b85ff;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  --color-accent-violet: #7c3aed;
+
+  /* Neutral Surfaces */
+  --color-surface-canvas: #fafafb;
+  --color-surface-elevated: #ffffff;
+  --color-surface-subtle: #f4f4f6;
+  --color-surface-muted: #ececf0;
+  --color-surface-inverse: #0f1014;
+
+  /* Ink / Text Hierarchy */
+  --color-ink-primary: #0f1014;
+  --color-ink-secondary: #525566;
+  --color-ink-muted: #7e8294;
+  --color-ink-subtle: #9ca0b0;
+  --color-ink-inverse: #ffffff;
+
+  /* Borders */
+  --color-border-subtle: #e6e7ec;
+  --color-border-default: #d8dae3;
+  --color-border-strong: #c2c5d1;
+
+  /* Semantic Status */
+  --color-success-50: #ecfdf5;
+  --color-success-200: #a7f3d0;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-200: #fde68a;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  --color-info-50: #eff6ff;
+  --color-info-200: #bfdbfe;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+
+  /* Border Radius */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+
+  /* Elevation & Shadows */
+  --shadow-xs: 0 1px 2px 0 rgb(15 16 20 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(15 16 20 / 0.06), 0 1px 2px -1px rgb(15 16 20 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(15 16 20 / 0.07), 0 2px 4px -2px rgb(15 16 20 / 0.04);
+  --shadow-lg: 0 12px 32px -6px rgb(15 16 20 / 0.1), 0 4px 10px -4px rgb(15 16 20 / 0.05);
+  --shadow-brand: 0 1px 2px 0 rgb(79 70 229 / 0.35), 0 4px 12px -2px rgb(79 70 229 / 0.28),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.18);
+  --shadow-card: 0 1px 2px 0 rgb(15 16 20 / 0.03), 0 4px 16px -4px rgb(15 16 20 / 0.04);
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    color: var(--color-ink-primary);
+    background-color: var(--color-surface-canvas);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle dot-grid backdrop utility for hero & showcase canvases */
+.bg-glyph-grid {
+  background-image: radial-gradient(rgb(15 16 20 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Subtle ambient top aura inspired by Linear & Raycast */
+.bg-glyph-aura {
+  background: radial-gradient(
+    60% 50% at 50% 0%,
+    rgb(99 102 241 / 0.1) 0%,
+    rgb(124 58 237 / 0.04) 45%,
+    transparent 100%
+  );
+}
