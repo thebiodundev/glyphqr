@@ -4,9 +4,9 @@
 
 GlyphQR is a free, open-source, privacy-first QR Code Generator and Customization Studio built to run **100% locally in your browser**—with zero accounts, zero tracking, zero watermarks, and no backend or paid APIs.
 
+- **Live Production URL:** [glyphqr.vercel.app](https://glyphqr.vercel.app)
 - **Repository:** [github.com/thebiodundev/glyphqr](https://github.com/thebiodundev/glyphqr)
 - **License:** [MIT](./LICENSE)
-- **Live Production URL:** Pending Vercel GitHub deployment (will be added once live and verified)
 
 ---
 
