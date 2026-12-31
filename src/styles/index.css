@@ -33,11 +33,11 @@
   --color-surface-muted: #ececf0;
   --color-surface-inverse: #0f1014;
 
-  /* Ink / Text Hierarchy */
+  /* Ink / Text Hierarchy (WCAG AA compliant contrast on neutral light surfaces) */
   --color-ink-primary: #0f1014;
-  --color-ink-secondary: #525566;
-  --color-ink-muted: #7e8294;
-  --color-ink-subtle: #9ca0b0;
+  --color-ink-secondary: #4b4f60;
+  --color-ink-muted: #63677a;
+  --color-ink-subtle: #73778a;
   --color-ink-inverse: #ffffff;
 
   /* Borders */
@@ -112,6 +112,20 @@
   :focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

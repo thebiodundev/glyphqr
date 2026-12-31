@@ -129,6 +129,46 @@ async function persistLogoUrl(url: string | null): Promise<string | null> {
   });
 }
 
+/**
+ * Downscales a high-resolution preview PNG data URL to a compact 256x256
+ * thumbnail before storing in IndexedDB, keeping library storage lean
+ * while staying crisp on retina displays.
+ */
+async function compressThumbnailDataUrl(
+  dataUrl: string | null
+): Promise<string | null> {
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) return null;
+
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.onload = () => {
+      try {
+        const targetSize = 256;
+        if (img.naturalWidth <= targetSize && img.naturalHeight <= targetSize) {
+          resolve(dataUrl);
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, targetSize, targetSize);
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 async function prepareCustomizationForStorage(
   customization: QrCustomizationState
 ): Promise<QrCustomizationState> {
@@ -564,9 +604,10 @@ export async function saveNewQrCode<T extends QrType>(
     input.name.trim().slice(0, MAX_SAVED_QR_NAME_LENGTH) ||
     buildSuggestedQrName(input.type, input.payload, input.summary);
 
-  const persistedCustomization = await prepareCustomizationForStorage(
-    input.customization
-  );
+  const [persistedCustomization, compactThumbnail] = await Promise.all([
+    prepareCustomizationForStorage(input.customization),
+    compressThumbnailDataUrl(input.thumbnailDataUrl),
+  ]);
 
   const record: SavedQrRecord<T> = {
     id: generateUniqueId(),
@@ -577,7 +618,7 @@ export async function saveNewQrCode<T extends QrType>(
     payload: input.payload,
     summary: input.summary,
     customization: persistedCustomization,
-    thumbnailDataUrl: input.thumbnailDataUrl,
+    thumbnailDataUrl: compactThumbnail,
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -598,9 +639,10 @@ export async function updateSavedQrCode<T extends QrType>(
     existing?.name ||
     buildSuggestedQrName(input.type, input.payload, input.summary);
 
-  const persistedCustomization = await prepareCustomizationForStorage(
-    input.customization
-  );
+  const [persistedCustomization, compactThumbnail] = await Promise.all([
+    prepareCustomizationForStorage(input.customization),
+    compressThumbnailDataUrl(input.thumbnailDataUrl),
+  ]);
 
   const updated: SavedQrRecord<T> = {
     id,
@@ -611,7 +653,7 @@ export async function updateSavedQrCode<T extends QrType>(
     payload: input.payload,
     summary: input.summary,
     customization: persistedCustomization,
-    thumbnailDataUrl: input.thumbnailDataUrl,
+    thumbnailDataUrl: compactThumbnail,
     createdAt: existing?.createdAt ?? nowIso,
     updatedAt: nowIso,
   };

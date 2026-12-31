@@ -1,4 +1,4 @@
-import { ArrowUpDown, ChevronDown, RotateCcw, Search, X } from 'lucide-react';
+import { ArrowUpDown, RotateCcw, Search, X } from 'lucide-react';
 import { QR_TYPE_ICONS } from '@/components/generator';
 import { Button, Card, Input } from '@/components/ui';
 import {
@@ -87,7 +87,7 @@ export function LibraryToolbar({
               onChange={(event) =>
                 onChangeSortBy(event.target.value as LibrarySortOption)
               }
-              className="h-10 w-full sm:w-48 appearance-none rounded-[var(--radius-md)] border border-border-default bg-surface-elevated pl-9 pr-9 text-sm font-medium text-ink-primary shadow-xs transition-colors hover:border-border-strong focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/12 cursor-pointer"
+              className="h-10 w-full sm:w-48 rounded-[var(--radius-md)] border border-border-default bg-surface-elevated pl-9 pr-3 py-0 leading-10 text-sm font-medium text-ink-primary shadow-xs transition-colors hover:border-border-strong focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/12 cursor-pointer"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -95,10 +95,6 @@ export function LibraryToolbar({
                 </option>
               ))}
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
-              aria-hidden="true"
-            />
           </div>
 
           {hasActiveFilters && (

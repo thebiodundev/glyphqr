@@ -351,7 +351,7 @@ export function QrPreviewPanel({
           </Button>
         </div>
 
-        <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+        <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck
               className="h-3.5 w-3.5 text-brand-600 shrink-0"

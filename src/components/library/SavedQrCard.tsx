@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import {
   AlertCircle,
@@ -66,6 +66,7 @@ export function SavedQrCard({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
 
   const typeDef = QR_TYPE_MAP[record.type];
   const TypeIcon = QR_TYPE_ICONS[record.type];
@@ -84,6 +85,18 @@ export function SavedQrCard({
     const timer = window.setTimeout(() => setDownloadFeedback(null), 3500);
     return () => window.clearTimeout(timer);
   }, [downloadFeedback]);
+
+  useEffect(() => {
+    if (!confirmingDelete) return;
+    cancelDeleteRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isDeleting) {
+        setConfirmingDelete(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [confirmingDelete, isDeleting]);
 
   const handleRenameSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -373,7 +386,14 @@ export function SavedQrCard({
         {/* Explicit delete confirmation */}
         {confirmingDelete ? (
           <div
+            role="alertdialog"
+            aria-label={`Confirm deletion of ${record.name}`}
             data-testid="delete-confirmation"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !isDeleting) {
+                setConfirmingDelete(false);
+              }
+            }}
             className="rounded-[var(--radius-md)] border border-danger-200 bg-danger-50/90 p-3 space-y-2.5"
           >
             <p className="text-xs font-medium text-danger-700">
@@ -389,6 +409,7 @@ export function SavedQrCard({
                 Confirm delete
               </Button>
               <Button
+                ref={cancelDeleteRef}
                 variant="secondary"
                 size="sm"
                 disabled={isDeleting}
@@ -427,7 +448,7 @@ export function SavedQrCard({
             </div>
 
             {/* Secondary actions: Duplicate, Rename, Delete */}
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-1">
               <Button
                 variant="ghost"
                 size="sm"
@@ -435,7 +456,7 @@ export function SavedQrCard({
                 isLoading={isDuplicating}
                 onClick={handleDuplicate}
                 leftIcon={<CopyPlus className="h-3.5 w-3.5" aria-hidden="true" />}
-                className="px-2 text-xs"
+                className="px-1.5 text-[11px] sm:text-xs gap-1"
               >
                 Duplicate
               </Button>
@@ -450,7 +471,7 @@ export function SavedQrCard({
                   setRenameError(null);
                 }}
                 leftIcon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
-                className="px-2 text-xs"
+                className="px-1.5 text-[11px] sm:text-xs gap-1"
               >
                 Rename
               </Button>
@@ -461,7 +482,7 @@ export function SavedQrCard({
                 fullWidth
                 onClick={() => setConfirmingDelete(true)}
                 leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                className="px-2 text-xs text-danger-600 hover:text-danger-700 hover:bg-danger-50"
+                className="px-1.5 text-[11px] sm:text-xs gap-1 text-danger-600 hover:text-danger-700 hover:bg-danger-50"
               >
                 Delete
               </Button>

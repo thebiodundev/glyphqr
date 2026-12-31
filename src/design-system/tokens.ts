@@ -41,9 +41,9 @@ export const colors = {
   },
   ink: {
     primary: '#0f1014',
-    secondary: '#525566',
-    muted: '#7e8294',
-    subtle: '#9ca0b0',
+    secondary: '#4b4f60',
+    muted: '#63677a',
+    subtle: '#73778a',
     inverse: '#ffffff',
   },
   border: {

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { GitHubIcon } from '@/components/brand/GitHubIcon';
 import { Logo } from '@/components/brand/Logo';
@@ -10,13 +10,14 @@ import { cn } from '@/lib/cn';
 export interface NavItem {
   label: string;
   to: string;
+  matchPath?: string;
 }
 
 const navItems: NavItem[] = [
   { label: 'Features', to: '/#features' },
   { label: 'How it works', to: '/#how-it-works' },
   { label: 'Open source', to: '/#open-source' },
-  { label: 'Library', to: '/library' },
+  { label: 'Library', to: '/library', matchPath: '/library' },
 ];
 
 export interface NavbarProps {
@@ -25,11 +26,29 @@ export interface NavbarProps {
 
 export function Navbar({ className }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  // Close mobile menu on Escape key
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 w-full border-b border-border-subtle/85 bg-surface-elevated/80 backdrop-blur-xl',
+        'sticky top-0 z-40 w-full border-b border-border-subtle/85 bg-surface-elevated/85 backdrop-blur-xl',
         className
       )}
     >
@@ -48,15 +67,26 @@ export function Navbar({ className }: NavbarProps) {
               aria-label="Primary"
               className="hidden md:flex items-center gap-1"
             >
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  className="px-3 py-1.5 text-sm font-medium text-ink-secondary rounded-[var(--radius-sm)] transition-colors duration-150 hover:text-ink-primary hover:bg-surface-subtle"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const isActive = Boolean(
+                  item.matchPath && pathname === item.matchPath
+                );
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'px-3 py-1.5 text-sm font-medium rounded-[var(--radius-sm)] transition-colors duration-150',
+                      isActive
+                        ? 'text-brand-700 bg-brand-50/80'
+                        : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
 
@@ -77,6 +107,7 @@ export function Navbar({ className }: NavbarProps) {
 
             <Link
               to="/generate"
+              aria-current={pathname === '/generate' ? 'page' : undefined}
               className={getButtonClasses({ variant: 'primary', size: 'sm' })}
             >
               <span>Generate QR</span>
@@ -87,6 +118,7 @@ export function Navbar({ className }: NavbarProps) {
           <div className="flex md:hidden items-center gap-2">
             <Link
               to="/generate"
+              aria-current={pathname === '/generate' ? 'page' : undefined}
               className={getButtonClasses({
                 variant: 'primary',
                 size: 'sm',
@@ -100,6 +132,7 @@ export function Navbar({ className }: NavbarProps) {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
               aria-label={
                 mobileMenuOpen
                   ? 'Close navigation menu'
@@ -118,19 +151,33 @@ export function Navbar({ className }: NavbarProps) {
       </Container>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border-subtle bg-surface-elevated/98 backdrop-blur-xl shadow-md">
+        <div
+          id="mobile-nav-drawer"
+          className="md:hidden border-t border-border-subtle bg-surface-elevated/98 backdrop-blur-xl shadow-md"
+        >
           <Container size="lg" className="py-4">
             <nav aria-label="Mobile" className="flex flex-col gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 text-sm font-medium text-ink-secondary rounded-[var(--radius-sm)] hover:text-ink-primary hover:bg-surface-subtle transition-colors"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const isActive = Boolean(
+                  item.matchPath && pathname === item.matchPath
+                );
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      'px-3 py-2.5 text-sm font-medium rounded-[var(--radius-sm)] transition-colors',
+                      isActive
+                        ? 'text-brand-700 bg-brand-50/80'
+                        : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
 
               <a
                 href={brand.githubUrl}

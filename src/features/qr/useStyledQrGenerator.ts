@@ -43,6 +43,11 @@ export function useStyledQrGenerator(
   const [regenerationNonce, setRegenerationNonce] = useState(0);
 
   const requestIdRef = useRef(0);
+  // Memoize white-plate logo composition so rapid color/pattern tweaks don't re-decode the logo canvas
+  const composedLogoCacheRef = useRef<{
+    sourceUrl: string;
+    dataUrl: string;
+  } | null>(null);
 
   const { colors, pattern, corners, logo } = customization;
 
@@ -70,9 +75,22 @@ export function useStyledQrGenerator(
         let resolvedImage: string | undefined;
 
         if (logo.url) {
-          resolvedImage = logo.whiteBackground
-            ? await composeLogoWithWhitePlate(logo.url)
-            : logo.url;
+          if (logo.whiteBackground) {
+            if (composedLogoCacheRef.current?.sourceUrl === logo.url) {
+              resolvedImage = composedLogoCacheRef.current.dataUrl;
+            } else {
+              const composed = await composeLogoWithWhitePlate(logo.url);
+              composedLogoCacheRef.current = {
+                sourceUrl: logo.url,
+                dataUrl: composed,
+              };
+              resolvedImage = composed;
+            }
+          } else {
+            resolvedImage = logo.url;
+          }
+        } else {
+          composedLogoCacheRef.current = null;
         }
 
         if (cancelled || requestIdRef.current !== activeRequestId) {

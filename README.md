@@ -4,14 +4,15 @@
 
 GlyphQR is a premium, free, and open-source QR Code Generator web application built entirely on the client side with zero tracking, no paid APIs, and a refined SaaS interface inspired by Linear, Stripe, and Raycast.
 
-## Current Status — Stage 6: Saved QR Code Library
+## Current Status — Stage 7: Polish, Accessibility & Performance QA
 
-- **Stage 1 (Complete):** React + Vite + TypeScript foundation, Tailwind CSS v4 theme & typed design tokens, reusable UI components (`Button`, `Input`, `Textarea`, `Card`, `Badge`, `Container`), responsive layout, Lucide icons, and React Router setup.
+- **Stage 1 (Complete):** React + Vite + TypeScript foundation, Tailwind CSS v4 theme & typed design tokens, reusable UI components (`Button`, `Input`, `Textarea`, `Card`, `Badge`, `Container`, `ErrorBoundary`), responsive layout, Lucide icons, and React Router setup.
 - **Stage 2 (Complete):** Production landing page featuring sticky navigation, hero with live scannable vector QR preview, trust strip, 6-card features showcase, 3-step workflow, open-source inspection section, final CTA, and footer.
 - **Stage 3 (Complete):** Two-panel interactive QR Code Generator workspace supporting 7 QR types (Website/URL, Plain Text, Wi-Fi, Email, Phone Number, SMS, Location) with real-time client-side ECC-H generation, input validation, payload copy, and regenerate controls.
 - **Stage 4 (Complete):** Full GlyphQR Customization Studio powered by `qr-code-styling` with 8 curated color presets, custom hex color pickers & contrast checker, 6 dot patterns, corner square & dot customization, local-only logo upload (PNG/JPG/WebP, 2 MB cap, resizing, white backing plate), 5 frame presets with editable labels, scannability warnings, and granular reset controls.
 - **Stage 5 (Complete):** Local browser-based Download & Export Studio supporting PNG, SVG, and JPEG exports with full fidelity to colors, patterns, corners, embedded logos, and frames, plus resolution presets up to 3200px and editable smart filenames.
-- **Stage 6 (Complete):** Persistent local **My QR Library** (`/library`) backed by IndexedDB, preserving full QR inputs, customization, embedded logos, frames, and preview thumbnails—with search, 7-type filtering, sorting, edit/update, duplicate, rename, confirmed delete, and quick exports.
+- **Stage 6 (Complete):** Persistent local **My QR Library** (`/library`) backed by IndexedDB, preserving full QR inputs, customization, embedded logos, frames, and compressed preview thumbnails—with search, 7-type filtering, sorting, edit/update, duplicate, rename, confirmed delete, and quick exports.
+- **Stage 7 (Complete):** Route-level code splitting, memoized logo composition, 256px IndexedDB thumbnail compression, WCAG AA muted ink contrast, skip-to-content navigation, `prefers-reduced-motion` support, route-scoped `ErrorBoundary`, dynamic per-route SEO titles/descriptions, and 5-viewport responsive QA (`1440px` down to `360px`).
 
 ## Download & Export Studio
 

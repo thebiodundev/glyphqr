@@ -17,6 +17,9 @@ export type { CardPadding, CardProps, CardVariant } from './Card';
 export { Container } from './Container';
 export type { ContainerProps, ContainerSize } from './Container';
 
+export { ErrorBoundary } from './ErrorBoundary';
+export type { ErrorBoundaryProps } from './ErrorBoundary';
+
 export { Input } from './Input';
 export type { InputProps, InputSize } from './Input';
 
