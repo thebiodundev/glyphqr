@@ -4,17 +4,11 @@
 
 GlyphQR is a premium, free, and open-source QR Code Generator web application built entirely on the client side with zero tracking, no paid APIs, and a refined SaaS interface inspired by Linear, Stripe, and Raycast.
 
-## Current Status — Stage 1: Project Foundation & Design System
+## Current Status — Stage 2: Production Landing Page
 
-This repository currently contains **Stage 1** of GlyphQR:
-
-- React + Vite + TypeScript application foundation
-- Tailwind CSS v4 theme and typed GlyphQR design system tokens
-- Reusable UI primitive library (`Button`, `Input`, `Card`, `Badge`, `Container`)
-- Responsive layout shell with sticky translucent `Navbar` and `Footer`
-- Client-side routing via React Router
-- Lucide React icons and the `qrcode` engine installed and ready for upcoming stages
-- Verification homepage showcasing GlyphQR branding, tokens, and components
+- **Stage 1 (Complete):** React + Vite + TypeScript foundation, Tailwind CSS v4 theme & typed design tokens, reusable UI components (`Button`, `Input`, `Card`, `Badge`, `Container`), responsive layout, Lucide icons, and React Router setup.
+- **Stage 2 (Complete):** Production landing page featuring sticky navigation, hero with live scannable vector QR preview, trust strip, 6-card features showcase, 3-step workflow, open-source inspection section, final CTA, footer, and `/generate` Stage 3 studio preview route.
+- **Stage 3 (Upcoming):** Full interactive browser-based QR Code Generator studio.
 
 ## Tech Stack
 

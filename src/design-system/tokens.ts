@@ -9,6 +9,9 @@ export const brand = {
   name: 'GlyphQR',
   tagline: 'Create. Customize. Connect.',
   repository: 'glyphqr',
+  githubUrl: 'https://github.com/thebiodundev/glyphqr',
+  licenseUrl: 'https://github.com/thebiodundev/glyphqr/blob/main/LICENSE',
+  issuesUrl: 'https://github.com/thebiodundev/glyphqr/issues',
   license: 'MIT',
 } as const;
 

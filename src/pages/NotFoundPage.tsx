@@ -13,7 +13,7 @@ export function NotFoundPage() {
           Page not found
         </h1>
         <p className="mt-2 text-sm text-ink-secondary max-w-md mx-auto">
-          The route you requested does not exist yet in this Stage 1 foundation build.
+          The page you are looking for does not exist or may have been moved.
         </p>
         <div className="mt-6 flex justify-center">
           <Link
@@ -21,7 +21,7 @@ export function NotFoundPage() {
             className={getButtonClasses({ variant: 'primary', size: 'md' })}
           >
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Back to Overview</span>
+            <span>Back to Home</span>
           </Link>
         </div>
       </Card>
