@@ -19,3 +19,6 @@ export type { ContainerProps, ContainerSize } from './Container';
 
 export { Input } from './Input';
 export type { InputProps, InputSize } from './Input';
+
+export { Textarea } from './Textarea';
+export type { TextareaProps } from './Textarea';
